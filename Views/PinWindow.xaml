@@ -1,0 +1,57 @@
+<Window x:Class="SnapClip.Views.PinWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="SnapClip 贴图"
+        WindowStyle="None"
+        ResizeMode="NoResize"
+        ShowInTaskbar="False"
+        Topmost="True"
+        Background="White"
+        MouseLeftButtonDown="Window_MouseLeftButtonDown"
+        MouseWheel="Window_MouseWheel"
+        MouseDoubleClick="Window_MouseDoubleClick"
+        KeyDown="Window_KeyDown"
+        MouseEnter="Window_MouseEnter"
+        MouseLeave="Window_MouseLeave"
+        Loaded="Window_Loaded">
+
+    <Window.ContextMenu>
+        <ContextMenu FontFamily="Segoe UI Variable, Microsoft YaHei UI">
+            <MenuItem Header="复制图片 (Ctrl+C)" Click="CopyMenu_Click"/>
+            <MenuItem Header="另存为... (Ctrl+S)" Click="SaveMenu_Click"/>
+            <MenuItem Header="二次标注..." Click="AnnotateMenu_Click"/>
+            <Separator/>
+            <MenuItem Header="还原 100% 大小" Click="ResetSizeMenu_Click"/>
+            <MenuItem x:Name="TopmostMenu" Header="保持最前置顶" IsCheckable="True" IsChecked="True" Click="TopmostMenu_Click"/>
+            <Separator/>
+            <MenuItem Header="关闭贴图 (Esc / 双击)" Click="CloseMenu_Click"/>
+        </ContextMenu>
+    </Window.ContextMenu>
+
+    <Grid>
+        <Image x:Name="PinImage" Stretch="Fill" RenderOptions.BitmapScalingMode="HighQuality"/>
+
+        <!-- 极细边框（鼠标移入时变蓝提示，平时极淡） -->
+        <Border x:Name="HoverBorder"
+                BorderBrush="#CBD5E1"
+                BorderThickness="1"
+                IsHitTestVisible="False"/>
+
+        <!-- 缩放/透明度角落轻提示 -->
+        <Border x:Name="HudBadge"
+                HorizontalAlignment="Right"
+                VerticalAlignment="Bottom"
+                Margin="0,0,8,8"
+                Padding="8,3"
+                CornerRadius="6"
+                Background="#D90F172A"
+                Visibility="Collapsed"
+                IsHitTestVisible="False">
+            <TextBlock x:Name="HudBadgeText"
+                       Foreground="White"
+                       FontSize="11"
+                       FontWeight="Medium"
+                       Text="100%"/>
+        </Border>
+    </Grid>
+</Window>
