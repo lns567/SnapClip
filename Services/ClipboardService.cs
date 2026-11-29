@@ -17,6 +17,11 @@ namespace SnapClip.Services;
 public sealed class ClipboardService
 {
     private const int MaxUnpinnedItems = 200;
+    private const long MaxImageFileBytes = 25 * 1024 * 1024;
+    private static readonly HashSet<string> ImageExtensions = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ".png", ".jpg", ".jpeg", ".bmp", ".gif", ".webp", ".tif", ".tiff"
+    };
 
     private readonly string _dataDir;
     private readonly string _imagesDir;
@@ -73,36 +78,7 @@ public sealed class ClipboardService
 
     private bool TryCaptureFromClipboard()
     {
-        // 1. 文件列表优先于纯文本（资源管理器复制文件时可能同时含文本）
-        if (WpfClipboard.ContainsFileDropList())
-        {
-            var files = WpfClipboard.GetFileDropList();
-            if (files.Count > 0)
-            {
-                var list = new List<string>(files.Count);
-                foreach (var f in files)
-                {
-                    if (!string.IsNullOrWhiteSpace(f))
-                        list.Add(f);
-                }
-                if (list.Count > 0)
-                {
-                    var hash = ComputeSha256("FILES:" + string.Join("|", list));
-                    if (IsSuppressed(hash)) return true;
-                    AddOrBumpItem(new ClipItem
-                    {
-                        Type = ClipItemType.Files,
-                        FilePaths = list,
-                        ContentHash = hash,
-                        CreatedAt = DateTime.Now,
-                        UpdatedAt = DateTime.Now
-                    });
-                    return true;
-                }
-            }
-        }
-
-        // 2. 图片（先走 WinForms 兼容 QQ/微信/浏览器 DIB，再兜底 WPF）
+        // 1. 优先识别图片像素数据（微信/QQ/浏览器等右键复制图片常同时带临时文件路径，应优先作为图片展示）
         if (FormsClipboard.ContainsImage())
         {
             using var img = FormsClipboard.GetImage();
@@ -121,6 +97,39 @@ public sealed class ClipboardService
                 var pngBytes = EncodeBitmapSourceToPng(src);
                 RecordPngBytesInternal(pngBytes, src.PixelWidth, src.PixelHeight, fromSelf: false);
                 return true;
+            }
+        }
+
+        // 2. 文件列表（如果只复制了单张图片文件，直接解码作为图片卡片展示，支持缩略图/贴图/二次标注）
+        if (WpfClipboard.ContainsFileDropList())
+        {
+            var files = WpfClipboard.GetFileDropList();
+            if (files.Count > 0)
+            {
+                var list = new List<string>(files.Count);
+                foreach (var f in files)
+                {
+                    if (!string.IsNullOrWhiteSpace(f))
+                        list.Add(f);
+                }
+
+                if (list.Count == 1 && TryCaptureSingleImageFile(list[0]))
+                    return true;
+
+                if (list.Count > 0)
+                {
+                    var hash = ComputeSha256("FILES:" + string.Join("|", list));
+                    if (IsSuppressed(hash)) return true;
+                    AddOrBumpItem(new ClipItem
+                    {
+                        Type = ClipItemType.Files,
+                        FilePaths = list,
+                        ContentHash = hash,
+                        CreatedAt = DateTime.Now,
+                        UpdatedAt = DateTime.Now
+                    });
+                    return true;
+                }
             }
         }
 
@@ -146,6 +155,35 @@ public sealed class ClipboardService
         }
 
         return true;
+    }
+
+    private bool TryCaptureSingleImageFile(string filePath)
+    {
+        try
+        {
+            if (!File.Exists(filePath)) return false;
+            var ext = Path.GetExtension(filePath);
+            if (!ImageExtensions.Contains(ext)) return false;
+
+            var info = new FileInfo(filePath);
+            if (info.Length == 0 || info.Length > MaxImageFileBytes) return false;
+
+            // 先用 WPF/WIC 解码（原生支持 png/jpg/bmp/gif/webp 等格式且不锁原文件）
+            var frame = BitmapFrame.Create(
+                new Uri(filePath, UriKind.Absolute),
+                BitmapCreateOptions.PreservePixelFormat,
+                BitmapCacheOption.OnLoad);
+
+            if (frame.PixelWidth <= 0 || frame.PixelHeight <= 0) return false;
+
+            var pngBytes = EncodeBitmapSourceToPng(frame);
+            RecordPngBytesInternal(pngBytes, frame.PixelWidth, frame.PixelHeight, fromSelf: false);
+            return true;
+        }
+        catch
+        {
+            return false;
+        }
     }
 
     public ClipItem AddCapturedImageAndCopy(Bitmap bitmap)
