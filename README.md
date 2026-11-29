@@ -11,6 +11,14 @@
 
 ---
 
+## 界面预览
+
+| QQ 手感截图 & 矢量标注（`Ctrl + Alt + A`） | 清透简约浅色剪贴板（`Win + V` / `Alt + V`） |
+| :---: | :---: |
+| <img src="./docs/capture-preview.png" alt="SnapClip 截图与标注预览" width="560" /> | <img src="./docs/clipboard-preview.png" alt="SnapClip 剪贴板历史预览" width="290" /> |
+
+---
+
 ## 核心特性
 
 ### 1. 极致轻量与低内存
