@@ -138,7 +138,7 @@ public partial class ClipboardWindow : Window
     {
         _itemsView.Refresh();
         int count = HistoryList.Items.Count;
-        CountLabel.Text = $"{count} 条";
+        CountLabel.Text = $"{count} 项";
         EmptyState.Visibility = count == 0 ? Visibility.Visible : Visibility.Collapsed;
         if (count > 0 && HistoryList.SelectedIndex < 0)
             HistoryList.SelectedIndex = 0;
@@ -220,6 +220,18 @@ public partial class ClipboardWindow : Window
         RefreshView();
     }
 
+    private void SearchBox_GotFocus(object sender, RoutedEventArgs e)
+    {
+        SearchContainer.Background = (SolidColorBrush)FindResource("BgSurfaceBrush");
+        SearchContainer.BorderBrush = (SolidColorBrush)FindResource("BorderFocusBrush");
+    }
+
+    private void SearchBox_LostFocus(object sender, RoutedEventArgs e)
+    {
+        SearchContainer.Background = (SolidColorBrush)FindResource("BgSubtleBrush");
+        SearchContainer.BorderBrush = System.Windows.Media.Brushes.Transparent;
+    }
+
     private void ClearSearchBtn_Click(object sender, RoutedEventArgs e)
     {
         SearchBox.Clear();
@@ -252,7 +264,7 @@ public partial class ClipboardWindow : Window
         _isWindowPinned = !_isWindowPinned;
         PinWindowBtn.Foreground = _isWindowPinned
             ? (SolidColorBrush)FindResource("AccentBrush")
-            : (SolidColorBrush)FindResource("TextSecondaryBrush");
+            : (SolidColorBrush)FindResource("InkSecondaryBrush");
         PinWindowBtn.Background = _isWindowPinned
             ? (SolidColorBrush)FindResource("AccentSoftBrush")
             : System.Windows.Media.Brushes.Transparent;

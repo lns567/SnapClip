@@ -243,21 +243,22 @@ public partial class App : System.Windows.Application
             path.AddArc(2, 30 - r * 2, r * 2, r * 2, 90, 90);
             path.CloseFigure();
 
+            // 精密石墨黑机身底色
             using var bg = new LinearGradientBrush(new DrawingPoint(0, 0), new DrawingPoint(32, 32),
-                Color.FromArgb(255, 59, 130, 246),
-                Color.FromArgb(255, 37, 99, 235));
+                Color.FromArgb(255, 36, 38, 44),
+                Color.FromArgb(255, 20, 21, 23));
             g.FillPath(bg, path);
 
-            // 简约取景框四个角
-            using var pen = new Pen(Color.White, 2.4f) { StartCap = LineCap.Round, EndCap = LineCap.Round };
-            g.DrawLines(pen, [new DrawingPoint(9, 13), new DrawingPoint(9, 9), new DrawingPoint(13, 9)]);
-            g.DrawLines(pen, [new DrawingPoint(19, 9), new DrawingPoint(23, 9), new DrawingPoint(23, 13)]);
-            g.DrawLines(pen, [new DrawingPoint(9, 19), new DrawingPoint(9, 23), new DrawingPoint(13, 23)]);
-            g.DrawLines(pen, [new DrawingPoint(19, 23), new DrawingPoint(23, 23), new DrawingPoint(23, 19)]);
+            // 纯白精密光学取景框四角
+            using var pen = new Pen(Color.White, 2.2f) { StartCap = LineCap.Round, EndCap = LineCap.Round };
+            g.DrawLines(pen, [new DrawingPoint(8, 13), new DrawingPoint(8, 8), new DrawingPoint(13, 8)]);
+            g.DrawLines(pen, [new DrawingPoint(19, 8), new DrawingPoint(24, 8), new DrawingPoint(24, 13)]);
+            g.DrawLines(pen, [new DrawingPoint(8, 19), new DrawingPoint(8, 24), new DrawingPoint(13, 24)]);
+            g.DrawLines(pen, [new DrawingPoint(19, 24), new DrawingPoint(24, 24), new DrawingPoint(24, 19)]);
 
-            // 中心亮点
-            using var dot = new SolidBrush(Color.White);
-            g.FillEllipse(dot, 13.5f, 13.5f, 5f, 5f);
+            // 中央徕卡朱红标志点
+            using var dot = new SolidBrush(Color.FromArgb(255, 224, 62, 45));
+            g.FillEllipse(dot, 13f, 13f, 6f, 6f);
         }
 
         IntPtr hIcon = bmp.GetHicon();

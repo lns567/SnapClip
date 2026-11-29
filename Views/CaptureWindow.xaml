@@ -7,7 +7,7 @@
         ShowInTaskbar="False"
         Topmost="True"
         AllowsTransparency="False"
-        Background="#0F172A"
+        Background="#141517"
         FontFamily="Segoe UI Variable, Microsoft YaHei UI, Segoe UI"
         Cursor="Cross"
         Loaded="Window_Loaded"
@@ -22,134 +22,134 @@
         <!-- 屏幕底图 -->
         <Image x:Name="BackdropImage" Stretch="Fill" RenderOptions.BitmapScalingMode="NearestNeighbor"/>
 
-        <!-- 暗色半透明遮罩（通过 CombinedGeometry 挖空选区） -->
-        <Path x:Name="DimMaskPath" Fill="#700F172A" IsHitTestVisible="False"/>
+        <!-- 暗色半透明遮罩（未框选时为 null，框选后仅压暗选区外部） -->
+        <Path x:Name="DimMaskPath" Fill="#66141517" IsHitTestVisible="False"/>
 
-        <!-- 标注矢量预览层（裁剪在选区内部） -->
+        <!-- 标注矢量预览层 -->
         <Canvas x:Name="AnnotationCanvas" IsHitTestVisible="False"/>
 
-        <!-- 悬停窗口吸附高亮框 -->
+        <!-- 悬停窗口光学取景框（无蒙层，仅利落徕卡朱红细框） -->
         <Border x:Name="HoverWindowBorder"
-                BorderBrush="#2563EB"
-                BorderThickness="2"
+                BorderBrush="#E03E2D"
+                BorderThickness="1.5"
                 Background="Transparent"
                 HorizontalAlignment="Left"
                 VerticalAlignment="Top"
                 Visibility="Collapsed"
                 IsHitTestVisible="False"/>
 
-        <!-- 选区边框 + 8 个拖拽点 -->
+        <!-- 选区边框 -->
         <Canvas x:Name="SelectionOverlay" IsHitTestVisible="False">
             <Rectangle x:Name="SelectionBorder"
-                       Stroke="#2563EB"
+                       Stroke="#E03E2D"
                        StrokeThickness="1.5"
                        Fill="Transparent"
                        Visibility="Collapsed"/>
         </Canvas>
 
-        <!-- 选区 8 个句柄层（可点击拖拽） -->
+        <!-- 8 个精密微标拖拽点 -->
         <Canvas x:Name="HandlesCanvas"/>
 
-        <!-- 文字输入框（原地打字标注） -->
+        <!-- 选区内原地文字输入框 -->
         <Canvas x:Name="TextInputLayer">
             <TextBox x:Name="InlineTextBox"
                      Visibility="Collapsed"
                      AcceptsReturn="True"
-                     Background="#E6FFFFFF"
-                     BorderBrush="#2563EB"
-                     BorderThickness="1.5"
-                     Padding="6,3"
-                     MinWidth="84"
+                     Background="#F2FFFFFF"
+                     BorderBrush="#18191C"
+                     BorderThickness="1"
+                     Padding="7,4"
+                     MinWidth="88"
                      FontWeight="SemiBold"
                      LostFocus="InlineTextBox_LostFocus"
                      PreviewKeyDown="InlineTextBox_PreviewKeyDown"/>
         </Canvas>
 
-        <!-- 选区尺寸胶囊 -->
+        <!-- 尺寸读数 + 光学像素放大镜取色器 -->
         <Canvas x:Name="HudCanvas" IsHitTestVisible="False">
             <Border x:Name="SizeBadge"
                     Visibility="Collapsed"
-                    Background="#DF0F172A"
+                    Background="#EB141517"
                     CornerRadius="6"
-                    Padding="8,3">
+                    Padding="8,3.5">
                 <TextBlock x:Name="SizeBadgeText"
-                           Foreground="White"
+                           Foreground="#FFFFFF"
                            FontSize="11.5"
                            FontWeight="Medium"
                            Text="0 × 0"/>
             </Border>
 
-            <!-- 像素放大镜取色卡片 -->
+            <!-- 光学像素放大镜卡片 -->
             <Border x:Name="MagnifierCard"
                     Visibility="Collapsed"
                     Background="#FAFFFFFF"
-                    BorderBrush="#D8E1EC"
+                    BorderBrush="#DCDFE4"
                     BorderThickness="1"
                     CornerRadius="10"
-                    Padding="6">
+                    Padding="7">
                 <Border.Effect>
-                    <DropShadowEffect BlurRadius="16" ShadowDepth="4" Opacity="0.18" Color="#0F172A"/>
+                    <DropShadowEffect BlurRadius="20" ShadowDepth="6" Opacity="0.16" Color="#141517"/>
                 </Border.Effect>
-                <StackPanel Width="136">
-                    <Grid Width="132" Height="108" ClipToBounds="True">
-                        <Border CornerRadius="6" BorderBrush="#E2E8F0" BorderThickness="1" ClipToBounds="True">
+                <StackPanel Width="140">
+                    <Grid Width="136" Height="110" ClipToBounds="True">
+                        <Border CornerRadius="6" BorderBrush="#E5E7EB" BorderThickness="1" ClipToBounds="True">
                             <Image x:Name="MagnifierImage"
                                    Stretch="Fill"
                                    RenderOptions.BitmapScalingMode="NearestNeighbor"/>
                         </Border>
-                        <!-- 十字准星 -->
-                        <Rectangle Height="1" Fill="#B02563EB" VerticalAlignment="Center" IsHitTestVisible="False"/>
-                        <Rectangle Width="1" Fill="#B02563EB" HorizontalAlignment="Center" IsHitTestVisible="False"/>
-                        <Border Width="12" Height="10" BorderBrush="#2563EB" BorderThickness="1.5"
+                        <!-- 光学朱红十字准星 -->
+                        <Rectangle Height="1" Fill="#B8E03E2D" VerticalAlignment="Center" IsHitTestVisible="False"/>
+                        <Rectangle Width="1" Fill="#B8E03E2D" HorizontalAlignment="Center" IsHitTestVisible="False"/>
+                        <Border Width="12" Height="10" BorderBrush="#E03E2D" BorderThickness="1.5"
                                 HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False"/>
                     </Grid>
-                    <Grid Margin="2,6,2,0">
+                    <Grid Margin="2,7,2,0">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="Auto"/>
                             <ColumnDefinition Width="*"/>
                         </Grid.ColumnDefinitions>
-                        <Border x:Name="ColorSwatch" Width="18" Height="18" CornerRadius="4"
-                                BorderBrush="#CBD5E1" BorderThickness="1" VerticalAlignment="Center" Margin="0,0,7,0"/>
+                        <Border x:Name="ColorSwatch" Width="20" Height="20" CornerRadius="5"
+                                BorderBrush="#DCDFE4" BorderThickness="1" VerticalAlignment="Center" Margin="0,0,8,0"/>
                         <StackPanel Grid.Column="1">
-                            <TextBlock x:Name="MagHexText" FontSize="11.5" FontWeight="SemiBold" Foreground="#0F172A" Text="#FFFFFF"/>
-                            <TextBlock x:Name="MagRgbText" FontSize="10" Foreground="#64748B" Text="RGB 255,255,255"/>
+                            <TextBlock x:Name="MagHexText" FontSize="12.5" FontWeight="SemiBold" Foreground="#141517" Text="#FFFFFF"/>
+                            <TextBlock x:Name="MagRgbText" FontSize="11.5" Foreground="#6E7585" Text="255, 255, 255"/>
                         </StackPanel>
                     </Grid>
-                    <Grid Margin="2,4,2,0">
-                        <TextBlock x:Name="MagPosText" FontSize="10" Foreground="#94A3B8" Text="0, 0"/>
-                        <TextBlock HorizontalAlignment="Right" FontSize="10" Foreground="#2563EB" FontWeight="Medium" Text="按 C 复制"/>
+                    <Grid Margin="2,5,2,0">
+                        <TextBlock x:Name="MagPosText" FontSize="11.5" Foreground="#6E7585" Text="0, 0"/>
+                        <TextBlock HorizontalAlignment="Right" FontSize="11.5" Foreground="#E03E2D" FontWeight="Medium" Text="按 C 复制"/>
                     </Grid>
                 </StackPanel>
             </Border>
         </Canvas>
 
-        <!-- 悬浮极简清透浅色标注工具条 -->
+        <!-- 清透画廊白悬浮标注工具岛 -->
         <Canvas x:Name="ToolbarCanvas">
             <StackPanel x:Name="ToolbarHost" Visibility="Collapsed">
-                <Border Background="#F7FFFFFF"
-                        BorderBrush="#D8E1EC"
+                <Border Background="#FAFFFFFF"
+                        BorderBrush="#DCDFE4"
                         BorderThickness="1"
-                        CornerRadius="11"
-                        Padding="6,4">
+                        CornerRadius="10"
+                        Padding="6,4.5">
                     <Border.Effect>
-                        <DropShadowEffect BlurRadius="18" ShadowDepth="5" Opacity="0.16" Color="#0F172A"/>
+                        <DropShadowEffect BlurRadius="22" ShadowDepth="6" Opacity="0.16" Color="#141517"/>
                     </Border.Effect>
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                         <!-- 矩形 -->
                         <Button x:Name="ToolRectBtn" Style="{StaticResource ToolChipButton}" ToolTip="矩形 (1)" Click="ToolBtn_Click" Tag="Rect">
-                            <Rectangle Width="14" Height="11" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.6" RadiusX="1.5" RadiusY="1.5"/>
+                            <Rectangle Width="14" Height="11" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.5" RadiusX="1.5" RadiusY="1.5"/>
                         </Button>
                         <!-- 椭圆 -->
                         <Button x:Name="ToolEllipseBtn" Style="{StaticResource ToolChipButton}" ToolTip="椭圆 (2)" Click="ToolBtn_Click" Tag="Ellipse">
-                            <Ellipse Width="14" Height="11" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.6"/>
+                            <Ellipse Width="14" Height="11" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.5"/>
                         </Button>
                         <!-- 箭头 -->
                         <Button x:Name="ToolArrowBtn" Style="{StaticResource ToolChipButton}" ToolTip="箭头 (3)" Click="ToolBtn_Click" Tag="Arrow">
-                            <Path Data="M3,13 L13,3 M7,3 H13 V9" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.7" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Width="14" Height="14" Stretch="Uniform"/>
+                            <Path Data="M3,13 L13,3 M7,3 H13 V9" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Width="14" Height="14" Stretch="Uniform"/>
                         </Button>
                         <!-- 画笔 -->
                         <Button x:Name="ToolPenBtn" Style="{StaticResource ToolChipButton}" ToolTip="画笔 (4)" Click="ToolBtn_Click" Tag="Pen">
-                            <Path Data="M3,15 L5,11 L12,4 L15,7 L8,14 Z" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.5" Fill="Transparent" Width="14" Height="14" Stretch="Uniform"/>
+                            <Path Data="M3,15 L4.5,11 L12,3.5 L14.5,6 L7,13.5 Z" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.5" StrokeLineJoin="Round" Fill="Transparent" Width="14" Height="14" Stretch="Uniform"/>
                         </Button>
                         <!-- 马赛克 -->
                         <Button x:Name="ToolMosaicBtn" Style="{StaticResource ToolChipButton}" ToolTip="马赛克 (5)" Click="ToolBtn_Click" Tag="Mosaic">
@@ -159,52 +159,52 @@
                         <Button x:Name="ToolStepBtn" Style="{StaticResource ToolChipButton}" ToolTip="序号标注 ①②③ (6)" Click="ToolBtn_Click" Tag="Step">
                             <Grid Width="15" Height="15">
                                 <Ellipse Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.5"/>
-                                <TextBlock Text="1" FontSize="9.5" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
+                                <TextBlock Text="1" FontSize="9.5" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
                             </Grid>
                         </Button>
                         <!-- 文字 -->
                         <Button x:Name="ToolTextBtn" Style="{StaticResource ToolChipButton}" ToolTip="文字 (7)" Click="ToolBtn_Click" Tag="Text">
-                            <TextBlock Text="T" FontSize="14" FontWeight="Bold" FontFamily="Georgia"/>
+                            <TextBlock Text="T" FontSize="14" FontWeight="SemiBold" FontFamily="Georgia"/>
                         </Button>
 
-                        <Border Width="1" Height="18" Background="#E2E8F0" Margin="5,0"/>
+                        <Border Width="1" Height="18" Background="#E6E8ED" Margin="5,0"/>
 
                         <!-- 撤销 -->
                         <Button Style="{StaticResource ToolChipButton}" ToolTip="撤销 (Ctrl+Z)" Click="UndoBtn_Click">
-                            <Path Data="M6,5 L2,9 L6,13 M3,9 H11 A4,4 0 0 1 11,17 H8" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.6" Fill="Transparent" Width="14" Height="14" Stretch="Uniform"/>
+                            <Path Data="M6,5 L2,9 L6,13 M3,9 H11 A4,4 0 0 1 11,17 H8" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Fill="Transparent" Width="14" Height="14" Stretch="Uniform"/>
                         </Button>
 
-                        <Border Width="1" Height="18" Background="#E2E8F0" Margin="5,0"/>
+                        <Border Width="1" Height="18" Background="#E6E8ED" Margin="5,0"/>
 
                         <!-- 贴图 -->
                         <Button Style="{StaticResource ToolChipButton}" ToolTip="钉在屏幕贴图 (T)" Click="PinBtn_Click">
-                            <Path Data="M11,2 L15,6 L11,10 L12,13 L9,10 L4,15 L3,14 L8,9 L5,6 L8,7 Z" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" Width="13" Height="13" Stretch="Uniform"/>
+                            <Path Data="M11.5,2.5 L15.5,6.5 L12,10 L13,13 L9.5,9.5 L4.5,14.5 L3.5,13.5 L8.5,8.5 L5,5 L8,6 Z" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.4" StrokeLineJoin="Round" Fill="Transparent" Width="14" Height="14" Stretch="Uniform"/>
                         </Button>
                         <!-- 另存为 -->
                         <Button Style="{StaticResource ToolChipButton}" ToolTip="另存为 (Ctrl+S)" Click="SaveBtn_Click">
-                            <Path Data="M3,3 H12 L15,6 V15 H3 Z M6,3 V7 H11 V3 M6,15 V11 H12 V15" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.4" Fill="Transparent" Width="14" Height="14" Stretch="Uniform"/>
+                            <Path Data="M3,3 H12 L15,6 V15 H3 Z M6,3 V7 H11 V3 M6,15 V11 H12 V15" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.4" StrokeLineJoin="Round" Fill="Transparent" Width="14" Height="14" Stretch="Uniform"/>
                         </Button>
                         <!-- 取消 -->
                         <Button Style="{StaticResource ToolChipButton}" ToolTip="取消 (Esc)" Click="CancelBtn_Click">
-                            <Path Data="M4,4 L12,12 M12,4 L4,12" Stroke="#64748B" StrokeThickness="1.7" Width="11" Height="11" Stretch="Uniform"/>
+                            <Path Data="M4,4 L12,12 M12,4 L4,12" Stroke="#6E7585" StrokeThickness="1.6" StrokeStartLineCap="Round" Width="11" Height="11" Stretch="Uniform"/>
                         </Button>
-                        <!-- 完成复制 -->
-                        <Button Height="30" Padding="11,0" Margin="4,0,0,0"
+                        <!-- 唯一强主 CTA：精密石墨黑完成按钮 -->
+                        <Button Height="30" Padding="12,0" Margin="5,0,0,0"
                                 BorderThickness="0" Cursor="Hand"
-                                Background="#2563EB" Foreground="White"
+                                Background="#18191C" Foreground="White"
                                 ToolTip="完成并复制到剪贴板 (Enter / 双击)"
                                 Click="ConfirmBtn_Click">
                             <Button.Template>
                                 <ControlTemplate TargetType="Button">
                                     <Border x:Name="Bd" Background="{TemplateBinding Background}" CornerRadius="7" Padding="{TemplateBinding Padding}">
                                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                            <Path Data="M2,7 L6,11 L13,3" Stroke="White" StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Width="12" Height="12" Stretch="Uniform" Margin="0,0,4,0"/>
-                                            <TextBlock Text="完成" FontSize="12" FontWeight="SemiBold"/>
+                                            <Path Data="M2,7 L6,11 L13,3" Stroke="White" StrokeThickness="1.9" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Width="12" Height="12" Stretch="Uniform" Margin="0,0,5,0"/>
+                                            <TextBlock Text="完成" FontSize="12.5" FontWeight="SemiBold"/>
                                         </StackPanel>
                                     </Border>
                                     <ControlTemplate.Triggers>
                                         <Trigger Property="IsMouseOver" Value="True">
-                                            <Setter TargetName="Bd" Property="Background" Value="#1D4ED8"/>
+                                            <Setter TargetName="Bd" Property="Background" Value="#2C2F36"/>
                                         </Trigger>
                                     </ControlTemplate.Triggers>
                                 </ControlTemplate>
@@ -213,54 +213,52 @@
                     </StackPanel>
                 </Border>
 
-                <!-- 二级属性条：颜色 + 粗细 -->
+                <!-- 二级属性条：3 档粗细 + 6 个高级克制标注色 -->
                 <Border x:Name="StyleBar"
                         Visibility="Collapsed"
                         Margin="0,6,0,0"
                         HorizontalAlignment="Left"
-                        Background="#F7FFFFFF"
-                        BorderBrush="#D8E1EC"
+                        Background="#FAFFFFFF"
+                        BorderBrush="#DCDFE4"
                         BorderThickness="1"
-                        CornerRadius="10"
+                        CornerRadius="9"
                         Padding="8,5">
                     <Border.Effect>
-                        <DropShadowEffect BlurRadius="14" ShadowDepth="4" Opacity="0.14" Color="#0F172A"/>
+                        <DropShadowEffect BlurRadius="16" ShadowDepth="4" Opacity="0.14" Color="#141517"/>
                     </Border.Effect>
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                        <!-- 3档粗细 -->
                         <StackPanel x:Name="SizePanel" Orientation="Horizontal" VerticalAlignment="Center">
                             <Button Style="{StaticResource ToolChipButton}" Width="26" Height="26" Tag="2.5" Click="ThicknessBtn_Click" ToolTip="细">
-                                <Ellipse Width="5" Height="5" Fill="#334155"/>
+                                <Ellipse Width="5" Height="5" Fill="#18191C"/>
                             </Button>
                             <Button Style="{StaticResource ToolChipButton}" Width="26" Height="26" Tag="4.5" Click="ThicknessBtn_Click" ToolTip="中">
-                                <Ellipse Width="8" Height="8" Fill="#334155"/>
+                                <Ellipse Width="8" Height="8" Fill="#18191C"/>
                             </Button>
                             <Button Style="{StaticResource ToolChipButton}" Width="26" Height="26" Tag="7.5" Click="ThicknessBtn_Click" ToolTip="粗">
-                                <Ellipse Width="12" Height="12" Fill="#334155"/>
+                                <Ellipse Width="12" Height="12" Fill="#18191C"/>
                             </Button>
                         </StackPanel>
 
-                        <Border Width="1" Height="16" Background="#E2E8F0" Margin="6,0"/>
+                        <Border Width="1" Height="16" Background="#E6E8ED" Margin="7,0"/>
 
-                        <!-- 6种清透现代标注色 -->
                         <StackPanel x:Name="ColorPanel" Orientation="Horizontal" VerticalAlignment="Center">
-                            <Button Width="22" Height="22" Margin="2,0" Tag="#EF4444" Click="ColorBtn_Click" Cursor="Hand" Background="Transparent" BorderThickness="0">
-                                <Ellipse Width="15" Height="15" Fill="#EF4444" Stroke="#FFFFFF" StrokeThickness="1.5"/>
+                            <Button Width="22" Height="22" Margin="2,0" Tag="#E03E2D" Click="ColorBtn_Click" Cursor="Hand" Background="Transparent" BorderThickness="0" ToolTip="徕卡朱红">
+                                <Ellipse Width="15" Height="15" Fill="#E03E2D" Stroke="#FFFFFF" StrokeThickness="1.5"/>
                             </Button>
-                            <Button Width="22" Height="22" Margin="2,0" Tag="#F59E0B" Click="ColorBtn_Click" Cursor="Hand" Background="Transparent" BorderThickness="0">
-                                <Ellipse Width="15" Height="15" Fill="#F59E0B" Stroke="#FFFFFF" StrokeThickness="1.5"/>
+                            <Button Width="22" Height="22" Margin="2,0" Tag="#D97706" Click="ColorBtn_Click" Cursor="Hand" Background="Transparent" BorderThickness="0" ToolTip="琥珀金">
+                                <Ellipse Width="15" Height="15" Fill="#D97706" Stroke="#FFFFFF" StrokeThickness="1.5"/>
                             </Button>
-                            <Button Width="22" Height="22" Margin="2,0" Tag="#10B981" Click="ColorBtn_Click" Cursor="Hand" Background="Transparent" BorderThickness="0">
-                                <Ellipse Width="15" Height="15" Fill="#10B981" Stroke="#FFFFFF" StrokeThickness="1.5"/>
+                            <Button Width="22" Height="22" Margin="2,0" Tag="#0F766E" Click="ColorBtn_Click" Cursor="Hand" Background="Transparent" BorderThickness="0" ToolTip="森墨绿">
+                                <Ellipse Width="15" Height="15" Fill="#0F766E" Stroke="#FFFFFF" StrokeThickness="1.5"/>
                             </Button>
-                            <Button Width="22" Height="22" Margin="2,0" Tag="#2563EB" Click="ColorBtn_Click" Cursor="Hand" Background="Transparent" BorderThickness="0">
-                                <Ellipse Width="15" Height="15" Fill="#2563EB" Stroke="#FFFFFF" StrokeThickness="1.5"/>
+                            <Button Width="22" Height="22" Margin="2,0" Tag="#1D4ED8" Click="ColorBtn_Click" Cursor="Hand" Background="Transparent" BorderThickness="0" ToolTip="钴蓝">
+                                <Ellipse Width="15" Height="15" Fill="#1D4ED8" Stroke="#FFFFFF" StrokeThickness="1.5"/>
                             </Button>
-                            <Button Width="22" Height="22" Margin="2,0" Tag="#8B5CF6" Click="ColorBtn_Click" Cursor="Hand" Background="Transparent" BorderThickness="0">
-                                <Ellipse Width="15" Height="15" Fill="#8B5CF6" Stroke="#FFFFFF" StrokeThickness="1.5"/>
+                            <Button Width="22" Height="22" Margin="2,0" Tag="#6D28D9" Click="ColorBtn_Click" Cursor="Hand" Background="Transparent" BorderThickness="0" ToolTip="深紫">
+                                <Ellipse Width="15" Height="15" Fill="#6D28D9" Stroke="#FFFFFF" StrokeThickness="1.5"/>
                             </Button>
-                            <Button Width="22" Height="22" Margin="2,0" Tag="#1E293B" Click="ColorBtn_Click" Cursor="Hand" Background="Transparent" BorderThickness="0">
-                                <Ellipse Width="15" Height="15" Fill="#1E293B" Stroke="#FFFFFF" StrokeThickness="1.5"/>
+                            <Button Width="22" Height="22" Margin="2,0" Tag="#18191C" Click="ColorBtn_Click" Cursor="Hand" Background="Transparent" BorderThickness="0" ToolTip="石墨黑">
+                                <Ellipse Width="15" Height="15" Fill="#18191C" Stroke="#FFFFFF" StrokeThickness="1.5"/>
                             </Button>
                         </StackPanel>
                     </StackPanel>

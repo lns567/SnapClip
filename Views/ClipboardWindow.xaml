@@ -3,13 +3,13 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:models="clr-namespace:SnapClip.Models"
         Title="SnapClip 剪贴板"
-        Width="396"
-        Height="568"
+        Width="404"
+        Height="584"
         WindowStyle="None"
         ResizeMode="NoResize"
         ShowInTaskbar="False"
         Topmost="True"
-        Background="#F7F9FC"
+        Background="#FFFFFF"
         FontFamily="Segoe UI Variable, Microsoft YaHei UI, Segoe UI"
         PreviewKeyDown="Window_PreviewKeyDown"
         Deactivated="Window_Deactivated"
@@ -31,52 +31,53 @@
                 <RowDefinition Height="Auto"/>
             </Grid.RowDefinitions>
 
-            <!-- 顶部标题栏（可拖拽） -->
-            <Grid Grid.Row="0" Margin="14,11,10,6" Background="Transparent" MouseLeftButtonDown="Header_MouseLeftButtonDown">
+            <!-- 顶栏：克制强存在感品牌字标 + 极简透明动作图标（无装饰圆点） -->
+            <Grid Grid.Row="0" Margin="18,14,12,10" Background="Transparent" MouseLeftButtonDown="Header_MouseLeftButtonDown">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
 
-                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                    <Border Width="8" Height="8" CornerRadius="4" Background="{StaticResource AccentBrush}" Margin="0,0,8,0"/>
-                    <TextBlock Text="SnapClip" FontSize="13.5" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}"/>
-                    <TextBlock Text="剪贴板" FontSize="12" Foreground="{StaticResource TextMutedBrush}" Margin="6,1,0,0"/>
-                </StackPanel>
+                <TextBlock Text="SnapClip"
+                           FontSize="15.5"
+                           FontWeight="SemiBold"
+                           Foreground="{StaticResource InkPrimaryBrush}"
+                           VerticalAlignment="Center"/>
 
-                <StackPanel Grid.Column="1" Orientation="Horizontal">
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
                     <Button Style="{StaticResource GhostIconButton}" ToolTip="截图 (Ctrl+Alt+A)" Click="CaptureBtn_Click" Margin="0,0,2,0">
-                        <Path Data="M4,7 H7 L8.5,5 H13.5 L15,7 H18 A2,2 0 0 1 20,9 V17 A2,2 0 0 1 18,19 H4 A2,2 0 0 1 2,17 V9 A2,2 0 0 1 4,7 Z M11,10 A3,3 0 1 0 11,16 A3,3 0 1 0 11,10 Z"
+                        <Path Data="M3,7 H7 L8.6,4.8 H13.4 L15,7 H19 A1.8,1.8 0 0 1 20.8,8.8 V17.2 A1.8,1.8 0 0 1 19,19 H3 A1.8,1.8 0 0 1 1.2,17.2 V8.8 A1.8,1.8 0 0 1 3,7 Z M11,9.8 A3.2,3.2 0 1 0 11,16.2 A3.2,3.2 0 1 0 11,9.8 Z"
                               Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
                               StrokeThickness="1.5" Fill="Transparent" Width="15" Height="15" Stretch="Uniform"/>
                     </Button>
                     <Button x:Name="PinWindowBtn" Style="{StaticResource GhostIconButton}" ToolTip="固定窗口（不自动隐藏）" Click="PinWindowBtn_Click" Margin="0,0,2,0">
-                        <Path x:Name="PinWindowIcon"
-                              Data="M14,4 L18,8 L14,12 L15,15 L12,12 L6,18 L5,17 L11,11 L8,8 L11,9 Z"
-                              Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
-                              Width="13" Height="13" Stretch="Uniform"/>
+                        <Path Data="M13.5,3.5 L18.5,8.5 L14.5,12.5 L15.5,16 L11.5,12 L5.5,18 L4.5,17 L10.5,11 L6.5,7 L10,8 Z"
+                              Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                              StrokeThickness="1.4" StrokeLineJoin="Round" Fill="Transparent" Width="14" Height="14" Stretch="Uniform"/>
                     </Button>
                     <Button Style="{StaticResource GhostIconButton}" ToolTip="清空未收藏历史" Click="ClearBtn_Click" Margin="0,0,2,0">
                         <Path Data="M4,6 H18 M8,6 V4 H14 V6 M6,6 L7,19 H15 L16,6"
                               Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
-                              StrokeThickness="1.5" Fill="Transparent" Width="14" Height="14" Stretch="Uniform"/>
+                              StrokeThickness="1.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Fill="Transparent" Width="14" Height="14" Stretch="Uniform"/>
                     </Button>
                     <Button Style="{StaticResource GhostIconButton}" ToolTip="隐藏 (Esc)" Click="CloseBtn_Click">
                         <Path Data="M5,5 L15,15 M15,5 L5,15"
                               Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
-                              StrokeThickness="1.6" Width="11" Height="11" Stretch="Uniform"/>
+                              StrokeThickness="1.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Width="11" Height="11" Stretch="Uniform"/>
                     </Button>
                 </StackPanel>
             </Grid>
 
-            <!-- 搜索框 -->
-            <Border Grid.Row="1" Margin="14,2,14,8"
-                    Background="{StaticResource BgCardBrush}"
-                    BorderBrush="{StaticResource BorderSoftBrush}"
+            <!-- 嵌入式石色搜索槽（聚焦时转为纯白 + 1px 石墨黑细边） -->
+            <Border x:Name="SearchContainer"
+                    Grid.Row="1"
+                    Margin="18,0,18,10"
+                    Background="{StaticResource BgSubtleBrush}"
+                    BorderBrush="Transparent"
                     BorderThickness="1"
-                    CornerRadius="10"
-                    Padding="10,0,6,0"
-                    Height="36">
+                    CornerRadius="9"
+                    Padding="11,0,6,0"
+                    Height="38">
                 <Grid>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto"/>
@@ -84,25 +85,27 @@
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
 
-                    <Path Data="M11,4 A7,7 0 1 0 11,18 A7,7 0 1 0 11,4 Z M16.5,16.5 L20,20"
-                          Stroke="{StaticResource TextMutedBrush}"
-                          StrokeThickness="1.7" Fill="Transparent"
-                          Width="14" Height="14" Stretch="Uniform"
-                          VerticalAlignment="Center" Margin="0,0,8,0"/>
+                    <Path Data="M10.5,3.5 A7,7 0 1 0 10.5,17.5 A7,7 0 1 0 10.5,3.5 Z M16,16 L20,20"
+                          Stroke="{StaticResource InkMutedBrush}"
+                          StrokeThickness="1.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                          Fill="Transparent" Width="14" Height="14" Stretch="Uniform"
+                          VerticalAlignment="Center" Margin="0,0,9,0"/>
 
                     <Grid Grid.Column="1" VerticalAlignment="Center">
                         <TextBox x:Name="SearchBox"
                                  BorderThickness="0"
                                  Background="Transparent"
-                                 Foreground="{StaticResource TextPrimaryBrush}"
+                                 Foreground="{StaticResource InkPrimaryBrush}"
                                  CaretBrush="{StaticResource AccentBrush}"
-                                 FontSize="12.5"
+                                 FontSize="13.5"
                                  VerticalContentAlignment="Center"
-                                 TextChanged="SearchBox_TextChanged"/>
+                                 TextChanged="SearchBox_TextChanged"
+                                 GotKeyboardFocus="SearchBox_GotFocus"
+                                 LostKeyboardFocus="SearchBox_LostFocus"/>
                         <TextBlock x:Name="SearchPlaceholder"
-                                   Text="搜索历史文本、文件名..."
-                                   Foreground="{StaticResource TextMutedBrush}"
-                                   FontSize="12.5"
+                                   Text="搜索历史文字、文件名..."
+                                   Foreground="{StaticResource InkMutedBrush}"
+                                   FontSize="13.5"
                                    VerticalAlignment="Center"
                                    IsHitTestVisible="False"/>
                     </Grid>
@@ -113,39 +116,49 @@
                             Width="24" Height="24"
                             Visibility="Collapsed"
                             Click="ClearSearchBtn_Click">
-                        <Path Data="M6,6 L14,14 M14,6 L6,14" Stroke="{StaticResource TextMutedBrush}" StrokeThickness="1.5" Width="10" Height="10" Stretch="Uniform"/>
+                        <Path Data="M6,6 L14,14 M14,6 L6,14" Stroke="{StaticResource InkMutedBrush}" StrokeThickness="1.5" StrokeStartLineCap="Round" Width="10" Height="10" Stretch="Uniform"/>
                     </Button>
                 </Grid>
             </Border>
 
-            <!-- 分类过滤胶囊 + 计数 -->
-            <Grid Grid.Row="2" Margin="14,0,14,8">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="Auto"/>
-                </Grid.ColumnDefinitions>
+            <!-- 一体化连通分段筛选 + 极简计数 + 1px 底部分割线 -->
+            <Border Grid.Row="2"
+                    BorderBrush="{StaticResource BorderHairlineBrush}"
+                    BorderThickness="0,0,0,1"
+                    Padding="18,0,18,12">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
 
-                <StackPanel Orientation="Horizontal">
-                    <RadioButton x:Name="FilterAll" Content="全部" Style="{StaticResource FilterPillRadio}" IsChecked="True" Checked="Filter_Checked"/>
-                    <RadioButton x:Name="FilterText" Content="文字" Style="{StaticResource FilterPillRadio}" Checked="Filter_Checked"/>
-                    <RadioButton x:Name="FilterImage" Content="图片" Style="{StaticResource FilterPillRadio}" Checked="Filter_Checked"/>
-                    <RadioButton x:Name="FilterPinned" Content="收藏" Style="{StaticResource FilterPillRadio}" Checked="Filter_Checked"/>
-                </StackPanel>
+                    <Border Background="{StaticResource BgSubtleBrush}"
+                            CornerRadius="9"
+                            Padding="3">
+                        <StackPanel Orientation="Horizontal">
+                            <RadioButton x:Name="FilterAll" Content="全部" Style="{StaticResource SegmentedTabRadio}" IsChecked="True" Checked="Filter_Checked"/>
+                            <RadioButton x:Name="FilterText" Content="文字" Style="{StaticResource SegmentedTabRadio}" Checked="Filter_Checked"/>
+                            <RadioButton x:Name="FilterImage" Content="图片" Style="{StaticResource SegmentedTabRadio}" Checked="Filter_Checked"/>
+                            <RadioButton x:Name="FilterPinned" Content="收藏" Style="{StaticResource SegmentedTabRadio}" Checked="Filter_Checked"/>
+                        </StackPanel>
+                    </Border>
 
-                <TextBlock x:Name="CountLabel"
-                           Grid.Column="1"
-                           VerticalAlignment="Center"
-                           FontSize="11.5"
-                           Foreground="{StaticResource TextMutedBrush}"
-                           Text="0 条"/>
-            </Grid>
+                    <TextBlock x:Name="CountLabel"
+                               Grid.Column="1"
+                               HorizontalAlignment="Right"
+                               VerticalAlignment="Center"
+                               FontSize="11.5"
+                               Foreground="{StaticResource InkMutedBrush}"
+                               Text="0 项"/>
+                </Grid>
+            </Border>
 
-            <!-- 历史列表 -->
-            <Grid Grid.Row="3">
+            <!-- 通栏编辑式列表（零嵌套卡片框，1px 极细分割线 + 左侧 2.5px 徕卡朱红选中竖标） -->
+            <Grid Grid.Row="3" Background="{StaticResource BgSurfaceBrush}">
                 <ListBox x:Name="HistoryList"
-                         Margin="10,0,8,0"
                          Background="Transparent"
                          BorderThickness="0"
+                         Padding="0"
                          HorizontalContentAlignment="Stretch"
                          ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                          ScrollViewer.CanContentScroll="False"
@@ -155,28 +168,36 @@
                     <ListBox.ItemContainerStyle>
                         <Style TargetType="ListBoxItem">
                             <Setter Property="Padding" Value="0"/>
-                            <Setter Property="Margin" Value="4,0,6,7"/>
+                            <Setter Property="Margin" Value="0"/>
                             <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
                             <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
                             <Setter Property="Template">
                                 <Setter.Value>
                                     <ControlTemplate TargetType="ListBoxItem">
-                                        <Border x:Name="CardBd"
-                                                Background="{StaticResource BgCardBrush}"
-                                                BorderBrush="{StaticResource BorderSoftBrush}"
-                                                BorderThickness="1"
-                                                CornerRadius="10"
-                                                Padding="11,9">
-                                            <ContentPresenter/>
-                                        </Border>
+                                        <Grid x:Name="RowRoot" Background="Transparent">
+                                            <Border x:Name="RowBd"
+                                                    Background="{StaticResource BgSurfaceBrush}"
+                                                    BorderBrush="{StaticResource BorderHairlineBrush}"
+                                                    BorderThickness="0,0,0,1"
+                                                    Padding="18,13,14,12">
+                                                <ContentPresenter/>
+                                            </Border>
+                                            <!-- 选中态左侧 2.5px 徕卡朱红建筑竖标 -->
+                                            <Border x:Name="ActiveAccentRail"
+                                                    Width="2.5"
+                                                    HorizontalAlignment="Left"
+                                                    Margin="0,11,0,11"
+                                                    CornerRadius="0,2,2,0"
+                                                    Background="{StaticResource AccentBrush}"
+                                                    Visibility="Collapsed"/>
+                                        </Grid>
                                         <ControlTemplate.Triggers>
                                             <Trigger Property="IsMouseOver" Value="True">
-                                                <Setter TargetName="CardBd" Property="Background" Value="{StaticResource BgCardHoverBrush}"/>
-                                                <Setter TargetName="CardBd" Property="BorderBrush" Value="#CBD5E1"/>
+                                                <Setter TargetName="RowBd" Property="Background" Value="{StaticResource BgHoverBrush}"/>
                                             </Trigger>
                                             <Trigger Property="IsSelected" Value="True">
-                                                <Setter TargetName="CardBd" Property="Background" Value="{StaticResource BgCardSelectedBrush}"/>
-                                                <Setter TargetName="CardBd" Property="BorderBrush" Value="#60A5FA"/>
+                                                <Setter TargetName="RowBd" Property="Background" Value="{StaticResource BgSelectedBrush}"/>
+                                                <Setter TargetName="ActiveAccentRail" Property="Visibility" Value="Visible"/>
                                             </Trigger>
                                         </ControlTemplate.Triggers>
                                     </ControlTemplate>
@@ -187,36 +208,36 @@
 
                     <ListBox.ItemTemplate>
                         <DataTemplate DataType="{x:Type models:ClipItem}">
-                            <Grid x:Name="ItemRoot" Background="Transparent">
+                            <Grid Background="Transparent">
                                 <Grid.RowDefinitions>
                                     <RowDefinition Height="Auto"/>
                                     <RowDefinition Height="Auto"/>
                                 </Grid.RowDefinitions>
 
-                                <!-- 内容区：图片 -->
+                                <!-- 内容区：图片（无套框，纯净浅石画廊展台） -->
                                 <Border Grid.Row="0"
                                         Visibility="{Binding IsImage, Converter={StaticResource BoolToVis}}"
-                                        Background="#F1F5F9"
+                                        Background="{StaticResource BgSubtleBrush}"
                                         CornerRadius="7"
-                                        Padding="4"
-                                        Margin="0,0,0,7"
-                                        MaxHeight="122">
+                                        Padding="6"
+                                        Margin="0,0,0,9"
+                                        MaxHeight="128">
                                     <Image Source="{Binding Thumbnail}"
                                            Stretch="Uniform"
-                                           MaxHeight="114"
+                                           MaxHeight="116"
                                            RenderOptions.BitmapScalingMode="HighQuality"/>
                                 </Border>
 
-                                <!-- 内容区：文字 / 文件 -->
+                                <!-- 内容区：文字 / 文件（统一 13.5px 清晰易读正文） -->
                                 <TextBlock Grid.Row="0"
                                            Text="{Binding DisplayPreview}"
-                                           Foreground="{StaticResource TextPrimaryBrush}"
-                                           FontSize="12.5"
-                                           LineHeight="18"
+                                           Foreground="{StaticResource InkPrimaryBrush}"
+                                           FontSize="13.5"
+                                           LineHeight="20"
                                            TextWrapping="Wrap"
                                            TextTrimming="CharacterEllipsis"
-                                           MaxHeight="56"
-                                           Margin="0,0,0,7">
+                                           MaxHeight="60"
+                                           Margin="0,0,0,8">
                                     <TextBlock.Style>
                                         <Style TargetType="TextBlock">
                                             <Setter Property="Visibility" Value="Visible"/>
@@ -229,63 +250,77 @@
                                     </TextBlock.Style>
                                 </TextBlock>
 
-                                <!-- 底栏：元信息 + 悬浮操作 -->
-                                <Grid Grid.Row="1">
+                                <!-- 元信息（纯排版层级，零彩色装饰徽章）+ 悬停极简矢量图标组 -->
+                                <Grid Grid.Row="1" MinHeight="26">
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="*"/>
                                         <ColumnDefinition Width="Auto"/>
                                     </Grid.ColumnDefinitions>
 
                                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                        <TextBlock Text="★"
-                                                   Foreground="{StaticResource StarBrush}"
-                                                   FontSize="11"
-                                                   Margin="0,0,4,0"
-                                                   Visibility="{Binding IsPinned, Converter={StaticResource BoolToVis}}"/>
-                                        <Border Background="#EEF2FF" CornerRadius="4" Padding="5,1" Margin="0,0,6,0"
-                                                Visibility="{Binding IsImage, Converter={StaticResource BoolToVis}}">
-                                            <TextBlock Text="图片" FontSize="10" Foreground="{StaticResource AccentBrush}" FontWeight="SemiBold"/>
-                                        </Border>
-                                        <Border Background="#ECFDF5" CornerRadius="4" Padding="5,1" Margin="0,0,6,0"
-                                                Visibility="{Binding IsFiles, Converter={StaticResource BoolToVis}}">
-                                            <TextBlock Text="文件" FontSize="10" Foreground="#059669" FontWeight="SemiBold"/>
-                                        </Border>
+                                        <Path Data="M8,1.5 L10,5.6 L14.5,6.2 L11.2,9.3 L12,13.8 L8,11.6 L4,13.8 L4.8,9.3 L1.5,6.2 L6,5.6 Z"
+                                              Fill="{StaticResource AccentBrush}"
+                                              Width="11" Height="11" Stretch="Uniform"
+                                              Margin="0,0,6,0"
+                                              VerticalAlignment="Center"
+                                              Visibility="{Binding IsPinned, Converter={StaticResource BoolToVis}}"/>
                                         <TextBlock Text="{Binding MetaText}"
-                                                   FontSize="11"
-                                                   Foreground="{StaticResource TextMutedBrush}"
+                                                   FontSize="11.5"
+                                                   Foreground="{StaticResource InkMutedBrush}"
                                                    VerticalAlignment="Center"/>
                                     </StackPanel>
 
                                     <StackPanel x:Name="ActionBar"
                                                 Grid.Column="1"
                                                 Orientation="Horizontal"
+                                                VerticalAlignment="Center"
                                                 Opacity="0">
-                                        <Button Content="贴图"
-                                                Style="{StaticResource CardActionButton}"
-                                                ToolTip="钉在屏幕最上层"
+                                        <!-- 贴图置顶 -->
+                                        <Button Style="{StaticResource RowIconButton}"
+                                                ToolTip="钉在屏幕贴图"
                                                 Visibility="{Binding IsImage, Converter={StaticResource BoolToVis}}"
                                                 Click="PinImageBtn_Click"
-                                                Margin="0,0,4,0"/>
-                                        <Button Content="标注"
-                                                Style="{StaticResource CardActionButton}"
+                                                Margin="0,0,1,0">
+                                            <Path Data="M13,3 L17,7 L13.5,10.5 L14.5,13.5 L11,10 L5.5,15.5 L4.5,14.5 L10,9 L6.5,5.5 L9.5,6.5 Z"
+                                                  Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                                  StrokeThickness="1.4" StrokeLineJoin="Round" Fill="Transparent" Width="13" Height="13" Stretch="Uniform"/>
+                                        </Button>
+                                        <!-- 二次标注 -->
+                                        <Button Style="{StaticResource RowIconButton}"
                                                 ToolTip="二次标注此图片"
                                                 Visibility="{Binding IsImage, Converter={StaticResource BoolToVis}}"
                                                 Click="AnnotateImageBtn_Click"
-                                                Margin="0,0,4,0"/>
-                                        <Button Content="★"
-                                                Style="{StaticResource CardActionButton}"
-                                                ToolTip="收藏/取消置顶"
+                                                Margin="0,0,1,0">
+                                            <Path Data="M3,15 L4.2,11.2 L12.5,2.9 A1.5,1.5 0 0 1 14.6,5 L6.3,13.3 Z M10.8,4.6 L12.9,6.7"
+                                                  Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                                  StrokeThickness="1.4" StrokeLineJoin="Round" Fill="Transparent" Width="13" Height="13" Stretch="Uniform"/>
+                                        </Button>
+                                        <!-- 收藏 / 取消收藏 -->
+                                        <Button Style="{StaticResource RowIconButton}"
+                                                ToolTip="收藏 / 取消置顶"
                                                 Click="StarItemBtn_Click"
-                                                Margin="0,0,4,0"/>
-                                        <Button Content="复制"
-                                                Style="{StaticResource CardActionButton}"
+                                                Margin="0,0,1,0">
+                                            <Path Data="M8,1.5 L10,5.6 L14.5,6.2 L11.2,9.3 L12,13.8 L8,11.6 L4,13.8 L4.8,9.3 L1.5,6.2 L6,5.6 Z"
+                                                  Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                                  StrokeThickness="1.4" StrokeLineJoin="Round" Fill="Transparent" Width="13" Height="13" Stretch="Uniform"/>
+                                        </Button>
+                                        <!-- 仅复制 -->
+                                        <Button Style="{StaticResource RowIconButton}"
                                                 ToolTip="仅复制到剪贴板"
                                                 Click="CopyOnlyBtn_Click"
-                                                Margin="0,0,4,0"/>
-                                        <Button Content="✕"
-                                                Style="{StaticResource CardActionButton}"
+                                                Margin="0,0,1,0">
+                                            <Path Data="M6,6 H14 A1.5,1.5 0 0 1 15.5,7.5 V15.5 A1.5,1.5 0 0 1 14,17 H6 A1.5,1.5 0 0 1 4.5,15.5 V7.5 A1.5,1.5 0 0 1 6,6 Z M4.5,12 H3.5 A1.5,1.5 0 0 1 2,10.5 V3.5 A1.5,1.5 0 0 1 3.5,2 H10.5 A1.5,1.5 0 0 1 12,3.5 V4.5"
+                                                  Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                                  StrokeThickness="1.4" Fill="Transparent" Width="13" Height="13" Stretch="Uniform"/>
+                                        </Button>
+                                        <!-- 删除 -->
+                                        <Button Style="{StaticResource RowDangerIconButton}"
                                                 ToolTip="删除此条目"
-                                                Click="DeleteItemBtn_Click"/>
+                                                Click="DeleteItemBtn_Click">
+                                            <Path Data="M4.5,4.5 L13.5,13.5 M13.5,4.5 L4.5,13.5"
+                                                  Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                                  StrokeThickness="1.5" StrokeStartLineCap="Round" Width="10" Height="10" Stretch="Uniform"/>
+                                        </Button>
                                     </StackPanel>
                                 </Grid>
                             </Grid>
@@ -302,7 +337,7 @@
                     </ListBox.ItemTemplate>
                 </ListBox>
 
-                <!-- 空状态提示 -->
+                <!-- 极简空状态 -->
                 <StackPanel x:Name="EmptyState"
                             VerticalAlignment="Center"
                             HorizontalAlignment="Center"
@@ -311,30 +346,30 @@
                                HorizontalAlignment="Center"
                                FontSize="13.5"
                                FontWeight="Medium"
-                               Foreground="{StaticResource TextSecondaryBrush}"/>
-                    <TextBlock Text="复制文字、文件，或按 Ctrl+Alt+A 截图即可自动收录"
+                               Foreground="{StaticResource InkSecondaryBrush}"/>
+                    <TextBlock Text="复制文字、图片，或按 Ctrl+Alt+A 截图即可自动收录"
                                HorizontalAlignment="Center"
                                Margin="0,6,0,0"
-                               FontSize="11.5"
-                               Foreground="{StaticResource TextMutedBrush}"/>
+                               FontSize="12.5"
+                               Foreground="{StaticResource InkMutedBrush}"/>
                 </StackPanel>
             </Grid>
 
-            <!-- 底部轻提示栏 -->
+            <!-- 极简底栏 -->
             <Border Grid.Row="4"
-                    BorderBrush="{StaticResource BorderSoftBrush}"
+                    BorderBrush="{StaticResource BorderHairlineBrush}"
                     BorderThickness="0,1,0,0"
-                    Background="#FFFFFF"
-                    Padding="14,7">
+                    Background="{StaticResource BgFooterBrush}"
+                    Padding="18,9">
                 <Grid>
-                    <TextBlock Text="双击或 Enter 粘贴 · Esc 隐藏"
-                               FontSize="11"
-                               Foreground="{StaticResource TextMutedBrush}"
+                    <TextBlock Text="Enter 粘贴 · Esc 隐藏"
+                               FontSize="11.5"
+                               Foreground="{StaticResource InkMutedBrush}"
                                VerticalAlignment="Center"/>
                     <TextBlock Text="Ctrl+Alt+A 截图"
                                HorizontalAlignment="Right"
-                               FontSize="11"
-                               Foreground="{StaticResource AccentBrush}"
+                               FontSize="11.5"
+                               Foreground="{StaticResource InkSecondaryBrush}"
                                FontWeight="Medium"
                                VerticalAlignment="Center"/>
                 </Grid>

@@ -4,16 +4,16 @@
 
 再也不用仅仅为了截图而常驻动辄数百 MB 内存的聊天软件。
 
-![Platform](https://img.shields.io/badge/Platform-Windows%2010%2F11-2563EB?style=flat-square)
-![Framework](https://img.shields.io/badge/.NET-10%20WPF%20%2B%20Win32-512BD4?style=flat-square)
-![Dependencies](https://img.shields.io/badge/3rd--Party%20Deps-0-10B981?style=flat-square)
-![License](https://img.shields.io/badge/License-MIT-64748B?style=flat-square)
+![Platform](https://img.shields.io/badge/Platform-Windows%2010%2F11-18191C?style=flat-square)
+![Framework](https://img.shields.io/badge/.NET-10%20WPF%20%2B%20Win32-E03E2D?style=flat-square)
+![Dependencies](https://img.shields.io/badge/3rd--Party%20Deps-0-525866?style=flat-square)
+![License](https://img.shields.io/badge/License-MIT-6E7585?style=flat-square)
 
 ---
 
-## 界面预览
+## 界面预览（Gallery Optical 精密光学浅色风）
 
-| QQ 手感截图 & 矢量标注（`Ctrl + Alt + A`） | 清透简约浅色剪贴板（`Win + V` / `Alt + V`） |
+| 光学取景截图 & 矢量标注（`Ctrl + Alt + A`） | 画廊通栏浅色剪贴板（`Win + V` / `Alt + V`） |
 | :---: | :---: |
 | <img src="./docs/capture-preview.png" alt="SnapClip 截图与标注预览" width="560" /> | <img src="./docs/clipboard-preview.png" alt="SnapClip 剪贴板历史预览" width="290" /> |
 

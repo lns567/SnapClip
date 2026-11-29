@@ -93,8 +93,8 @@ public sealed class ClipItem : INotifyPropertyChanged
             return Type switch
             {
                 ClipItemType.Text => $"{TextContent?.Length ?? 0} 字 · {RelativeTime}",
-                ClipItemType.Image => $"{ImageWidth} × {ImageHeight} · {RelativeTime}",
-                ClipItemType.Files => $"{FilePaths?.Count ?? 0} 个文件 · {RelativeTime}",
+                ClipItemType.Image => $"图片 · {ImageWidth} × {ImageHeight} · {RelativeTime}",
+                ClipItemType.Files => $"文件 · {FilePaths?.Count ?? 0} 个 · {RelativeTime}",
                 _ => RelativeTime
             };
         }

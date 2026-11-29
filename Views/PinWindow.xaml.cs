@@ -137,13 +137,13 @@ public partial class PinWindow : Window
 
     private void Window_MouseEnter(object sender, System.Windows.Input.MouseEventArgs e)
     {
-        HoverBorder.BorderBrush = new SolidColorBrush(System.Windows.Media.Color.FromRgb(0x3B, 0x82, 0xF6));
+        HoverBorder.BorderBrush = new SolidColorBrush(System.Windows.Media.Color.FromRgb(0xE0, 0x3E, 0x2D));
         HoverBorder.BorderThickness = new Thickness(1.5);
     }
 
     private void Window_MouseLeave(object sender, System.Windows.Input.MouseEventArgs e)
     {
-        HoverBorder.BorderBrush = new SolidColorBrush(System.Windows.Media.Color.FromRgb(0xCB, 0xD5, 0xE1));
+        HoverBorder.BorderBrush = new SolidColorBrush(System.Windows.Media.Color.FromRgb(0xDC, 0xDF, 0xE4));
         HoverBorder.BorderThickness = new Thickness(1);
     }
 

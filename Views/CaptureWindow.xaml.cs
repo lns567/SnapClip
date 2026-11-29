@@ -93,9 +93,9 @@ public partial class CaptureWindow : Window
     private WriteableBitmap? _magBitmap;
     private string _currentHexColor = "#FFFFFF";
 
-    // 标注状态
+    // 标注状态（默认徕卡朱红）
     private AnnotationTool _activeTool = AnnotationTool.None;
-    private MediaColor _activeColor = MediaColor.FromRgb(0xEF, 0x44, 0x44);
+    private MediaColor _activeColor = MediaColor.FromRgb(0xE0, 0x3E, 0x2D);
     private double _activeThickness = 4.5;
     private readonly List<AnnotationItem> _annotations = [];
     private AnnotationItem? _currentAnnotation;
@@ -202,12 +202,12 @@ public partial class CaptureWindow : Window
             var tag = names[i];
             var dot = new Border
             {
-                Width = 9,
-                Height = 9,
-                CornerRadius = new CornerRadius(4.5),
+                Width = 8,
+                Height = 8,
+                CornerRadius = new CornerRadius(1.5),
                 Background = System.Windows.Media.Brushes.White,
-                BorderBrush = new SolidColorBrush(MediaColor.FromRgb(0x25, 0x63, 0xEB)),
-                BorderThickness = new Thickness(1.8),
+                BorderBrush = new SolidColorBrush(MediaColor.FromRgb(0x18, 0x19, 0x1C)),
+                BorderThickness = new Thickness(1.5),
                 Cursor = cursors[i],
                 Tag = tag,
                 Visibility = Visibility.Collapsed
@@ -588,7 +588,7 @@ public partial class CaptureWindow : Window
         _currentHexColor = $"#{centerColor.R:X2}{centerColor.G:X2}{centerColor.B:X2}";
         ColorSwatch.Background = new SolidColorBrush(MediaColor.FromRgb(centerColor.R, centerColor.G, centerColor.B));
         MagHexText.Text = _currentHexColor;
-        MagRgbText.Text = $"RGB {centerColor.R},{centerColor.G},{centerColor.B}";
+        MagRgbText.Text = $"{centerColor.R}, {centerColor.G}, {centerColor.B}";
         MagPosText.Text = $"{cx}, {cy}";
 
         double cardW = 152;
@@ -733,9 +733,9 @@ public partial class CaptureWindow : Window
             (ToolTextBtn, AnnotationTool.Text)
         ];
 
-        var activeBg = new SolidColorBrush(MediaColor.FromRgb(0xDB, 0xEA, 0xFE));
-        var activeFg = new SolidColorBrush(MediaColor.FromRgb(0x25, 0x63, 0xEB));
-        var normalFg = new SolidColorBrush(MediaColor.FromRgb(0x33, 0x41, 0x55));
+        var activeBg = new SolidColorBrush(MediaColor.FromRgb(0xFD, 0xF1, 0xEF));
+        var activeFg = new SolidColorBrush(MediaColor.FromRgb(0xE0, 0x3E, 0x2D));
+        var normalFg = new SolidColorBrush(MediaColor.FromRgb(0x3E, 0x43, 0x4E));
 
         foreach (var (btn, t) in pairs)
         {
@@ -747,7 +747,7 @@ public partial class CaptureWindow : Window
 
     private void HighlightStyleButtons()
     {
-        var activeBg = new SolidColorBrush(MediaColor.FromRgb(0xDB, 0xEA, 0xFE));
+        var activeBg = new SolidColorBrush(MediaColor.FromRgb(0xEC, 0xEE, 0xF2));
         foreach (var child in SizePanel.Children.OfType<WpfButton>())
         {
             bool match = double.TryParse(child.Tag?.ToString(), out double v) && Math.Abs(v - _activeThickness) < 0.2;
@@ -759,7 +759,7 @@ public partial class CaptureWindow : Window
             {
                 var c = (MediaColor)System.Windows.Media.ColorConverter.ConvertFromString(hex);
                 bool match = c == _activeColor;
-                el.Stroke = match ? new SolidColorBrush(MediaColor.FromRgb(0x0F, 0x17, 0x2A)) : System.Windows.Media.Brushes.White;
+                el.Stroke = match ? new SolidColorBrush(MediaColor.FromRgb(0x14, 0x15, 0x17)) : System.Windows.Media.Brushes.White;
                 el.StrokeThickness = match ? 2.2 : 1.5;
             }
         }

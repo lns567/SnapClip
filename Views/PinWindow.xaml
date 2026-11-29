@@ -31,9 +31,9 @@
     <Grid>
         <Image x:Name="PinImage" Stretch="Fill" RenderOptions.BitmapScalingMode="HighQuality"/>
 
-        <!-- 极细边框（鼠标移入时变蓝提示，平时极淡） -->
+        <!-- 极细边框（鼠标移入亮起徕卡朱红，平时极淡石灰） -->
         <Border x:Name="HoverBorder"
-                BorderBrush="#CBD5E1"
+                BorderBrush="#DCDFE4"
                 BorderThickness="1"
                 IsHitTestVisible="False"/>
 
@@ -44,7 +44,7 @@
                 Margin="0,0,8,8"
                 Padding="8,3"
                 CornerRadius="6"
-                Background="#D90F172A"
+                Background="#EB141517"
                 Visibility="Collapsed"
                 IsHitTestVisible="False">
             <TextBlock x:Name="HudBadgeText"
