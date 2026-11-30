@@ -8,6 +8,7 @@ using System.Text;
 using System.Text.Json;
 using System.Windows.Media.Imaging;
 using SnapClip.Models;
+using SnapClip.Native;
 using FormsClipboard = System.Windows.Forms.Clipboard;
 using WpfApplication = System.Windows.Application;
 using WpfClipboard = System.Windows.Clipboard;
@@ -192,18 +193,10 @@ public sealed class ClipboardService
         var hash = ComputeSha256(pngBytes);
         SuppressNext(hash);
 
-        try
-        {
-            FormsClipboard.SetImage(bitmap);
-        }
-        catch
-        {
-            // 兜底用 WPF 写入
-            var bs = LoadBitmapSourceFromBytes(pngBytes);
-            if (bs != null) WpfClipboard.SetImage(bs);
-        }
-
-        return RecordPngBytesInternal(pngBytes, bitmap.Width, bitmap.Height, fromSelf: true);
+        // 先落盘得到本地 PNG 路径，再一次性原子写入 CF_DIB + PNG + CF_HDROP，兼容 QQ/微信/终端/浏览器
+        var item = RecordPngBytesInternal(pngBytes, bitmap.Width, bitmap.Height, fromSelf: true);
+        Win32.SetClipboardImageMultiFormat(bitmap, pngBytes, item.FullImagePath);
+        return item;
     }
 
     public void CopyTextDirect(string text)
@@ -211,11 +204,7 @@ public sealed class ClipboardService
         if (string.IsNullOrEmpty(text)) return;
         var hash = ComputeSha256("TEXT:" + text);
         SuppressNext(hash);
-        try
-        {
-            WpfClipboard.SetText(text);
-        }
-        catch { }
+        TrySetClipboardWithRetry(() => WpfClipboard.SetText(text));
 
         AddOrBumpItem(new ClipItem
         {
@@ -237,16 +226,19 @@ public sealed class ClipboardService
             {
                 case ClipItemType.Text:
                     if (item.TextContent == null) return false;
-                    WpfClipboard.SetText(item.TextContent);
+                    if (!TrySetClipboardWithRetry(() => WpfClipboard.SetText(item.TextContent)))
+                        return false;
                     break;
 
                 case ClipItemType.Image:
                     if (string.IsNullOrEmpty(item.FullImagePath) || !File.Exists(item.FullImagePath))
                         return false;
-                    using (var fs = new FileStream(item.FullImagePath, FileMode.Open, FileAccess.Read, FileShare.Read))
-                    using (var bmp = new Bitmap(fs))
+                    var pngBytes = File.ReadAllBytes(item.FullImagePath);
+                    using (var ms = new MemoryStream(pngBytes))
+                    using (var bmp = new Bitmap(ms))
                     {
-                        FormsClipboard.SetImage(bmp);
+                        if (!Win32.SetClipboardImageMultiFormat(bmp, pngBytes, item.FullImagePath))
+                            return false;
                     }
                     break;
 
@@ -254,7 +246,8 @@ public sealed class ClipboardService
                     if (item.FilePaths == null || item.FilePaths.Count == 0) return false;
                     var col = new StringCollection();
                     foreach (var p in item.FilePaths) col.Add(p);
-                    WpfClipboard.SetFileDropList(col);
+                    if (!TrySetClipboardWithRetry(() => WpfClipboard.SetFileDropList(col)))
+                        return false;
                     break;
             }
 
@@ -267,6 +260,23 @@ public sealed class ClipboardService
         {
             return false;
         }
+    }
+
+    private static bool TrySetClipboardWithRetry(Action setAction)
+    {
+        for (int attempt = 0; attempt < 5; attempt++)
+        {
+            try
+            {
+                setAction();
+                return true;
+            }
+            catch
+            {
+                Thread.Sleep(30);
+            }
+        }
+        return false;
     }
 
     public void TogglePin(ClipItem item)

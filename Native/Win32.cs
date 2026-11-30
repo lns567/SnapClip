@@ -1,9 +1,19 @@
+using System.Drawing;
+using System.Drawing.Imaging;
+using System.IO;
 using System.Runtime.InteropServices;
+using System.Text;
 
 namespace SnapClip.Native;
 
 internal static class Win32
 {
+    public const uint CF_DIB = 8;
+    public const uint CF_HDROP = 15;
+    public const uint GMEM_MOVEABLE = 0x0002;
+    public const uint GMEM_ZEROINIT = 0x0040;
+    public const uint GHND = GMEM_MOVEABLE | GMEM_ZEROINIT;
+
     public const int WM_HOTKEY = 0x0312;
     public const int WM_CLIPBOARDUPDATE = 0x031D;
     public const int WM_KEYDOWN = 0x0100;
@@ -164,6 +174,47 @@ internal static class Win32
     [DllImport("user32.dll")]
     public static extern uint GetWindowThreadProcessId(IntPtr hWnd, out uint lpdwProcessId);
 
+    [DllImport("kernel32.dll")]
+    public static extern uint GetCurrentThreadId();
+
+    [DllImport("user32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    public static extern bool AttachThreadInput(uint idAttach, uint idAttachTo, [MarshalAs(UnmanagedType.Bool)] bool fAttach);
+
+    [DllImport("user32.dll")]
+    public static extern uint MapVirtualKey(uint uCode, uint uMapType);
+
+    [DllImport("user32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    public static extern bool OpenClipboard(IntPtr hWndNewOwner);
+
+    [DllImport("user32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    public static extern bool EmptyClipboard();
+
+    [DllImport("user32.dll", SetLastError = true)]
+    public static extern IntPtr SetClipboardData(uint uFormat, IntPtr hMem);
+
+    [DllImport("user32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    public static extern bool CloseClipboard();
+
+    [DllImport("user32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+    public static extern uint RegisterClipboardFormat(string lpszFormat);
+
+    [DllImport("kernel32.dll", SetLastError = true)]
+    public static extern IntPtr GlobalAlloc(uint uFlags, UIntPtr dwBytes);
+
+    [DllImport("kernel32.dll", SetLastError = true)]
+    public static extern IntPtr GlobalLock(IntPtr hMem);
+
+    [DllImport("kernel32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    public static extern bool GlobalUnlock(IntPtr hMem);
+
+    [DllImport("kernel32.dll", SetLastError = true)]
+    public static extern IntPtr GlobalFree(IntPtr hMem);
+
     [DllImport("user32.dll", SetLastError = true)]
     public static extern uint SendInput(uint nInputs, INPUT[] pInputs, int cbSize);
 
@@ -244,16 +295,159 @@ internal static class Win32
         _ = SendInput((uint)inputs.Length, inputs, Marshal.SizeOf<INPUT>());
     }
 
-    public static void SendCtrlV()
+    private static readonly uint CfPng = RegisterClipboardFormat("PNG");
+
+    /// <summary>
+    /// 原子写入多格式图片到系统剪贴板：标准 24bpp CF_DIB（系统自动合成 CF_BITMAP）+ PNG 原始字节 + CF_HDROP 文件路径。
+    /// 彻底兼容 QQ、微信、终端、浏览器、Word、画图等各类桌面软件。
+    /// </summary>
+    public static bool SetClipboardImageMultiFormat(Bitmap sourceBitmap, byte[] pngBytes, string? pngFilePath)
     {
-        var inputs = new INPUT[]
+        byte[] dibBytes = BuildStandard24bppDib(sourceBitmap);
+        byte[]? dropBytes = (!string.IsNullOrWhiteSpace(pngFilePath) && File.Exists(pngFilePath))
+            ? BuildDropFilesBuffer(pngFilePath)
+            : null;
+
+        for (int attempt = 0; attempt < 6; attempt++)
         {
-            new() { type = INPUT_KEYBOARD, u = new INPUTUNION { ki = new KEYBDINPUT { wVk = VK_CONTROL, dwFlags = 0 } } },
-            new() { type = INPUT_KEYBOARD, u = new INPUTUNION { ki = new KEYBDINPUT { wVk = VK_V, dwFlags = 0 } } },
-            new() { type = INPUT_KEYBOARD, u = new INPUTUNION { ki = new KEYBDINPUT { wVk = VK_V, dwFlags = KEYEVENTF_KEYUP } } },
-            new() { type = INPUT_KEYBOARD, u = new INPUTUNION { ki = new KEYBDINPUT { wVk = VK_CONTROL, dwFlags = KEYEVENTF_KEYUP } } }
+            if (OpenClipboard(IntPtr.Zero))
+            {
+                try
+                {
+                    EmptyClipboard();
+
+                    // 1. 标准 24bpp BI_RGB CF_DIB（通吃画图、Word、微信、QQ、终端）
+                    bool dibOk = WriteGlobalToClipboard(CF_DIB, dibBytes);
+
+                    // 2. 原始无损 PNG 字节流（通吃 Electron、Chromium、NTQQ、飞书、支持贴图的终端）
+                    if (CfPng != 0 && pngBytes.Length > 0)
+                        WriteGlobalToClipboard(CfPng, pngBytes);
+
+                    // 3. 本地 PNG 文件 CF_HDROP（通吃微信、QQ、资源管理器及文件式粘贴的终端）
+                    if (dropBytes != null)
+                        WriteGlobalToClipboard(CF_HDROP, dropBytes);
+
+                    return dibOk;
+                }
+                finally
+                {
+                    CloseClipboard();
+                }
+            }
+            Thread.Sleep(30);
+        }
+        return false;
+    }
+
+    private static bool WriteGlobalToClipboard(uint format, byte[] data)
+    {
+        IntPtr hGlobal = GlobalAlloc(GHND, (UIntPtr)data.Length);
+        if (hGlobal == IntPtr.Zero) return false;
+
+        IntPtr ptr = GlobalLock(hGlobal);
+        if (ptr == IntPtr.Zero)
+        {
+            GlobalFree(hGlobal);
+            return false;
+        }
+
+        try
+        {
+            Marshal.Copy(data, 0, ptr, data.Length);
+        }
+        finally
+        {
+            GlobalUnlock(hGlobal);
+        }
+
+        if (SetClipboardData(format, hGlobal) == IntPtr.Zero)
+        {
+            GlobalFree(hGlobal);
+            return false;
+        }
+        // 成功后内存所有权已移交给 Windows 剪贴板，严禁再调用 GlobalFree
+        return true;
+    }
+
+    private static byte[] BuildStandard24bppDib(Bitmap source)
+    {
+        // 合成为纯白底、无 Alpha 头的标准 24bpp BMP，避免部分软件（微信/QQ/旧程序）无法解析 32bpp BI_BITFIELDS
+        using var rgb24 = new Bitmap(source.Width, source.Height, PixelFormat.Format24bppRgb);
+        using (var g = Graphics.FromImage(rgb24))
+        {
+            g.Clear(Color.White);
+            g.DrawImage(source, 0, 0, source.Width, source.Height);
+        }
+        using var ms = new MemoryStream();
+        rgb24.Save(ms, ImageFormat.Bmp);
+        byte[] bmpAll = ms.ToArray();
+        // 剥离 14 字节 BITMAPFILEHEADER，剩余部分即标准 BITMAPINFOHEADER + 像素数组（CF_DIB）
+        const int fileHeaderSize = 14;
+        byte[] dib = new byte[bmpAll.Length - fileHeaderSize];
+        Buffer.BlockCopy(bmpAll, fileHeaderSize, dib, 0, dib.Length);
+        return dib;
+    }
+
+    private static byte[] BuildDropFilesBuffer(string filePath)
+    {
+        // DROPFILES 结构（20 字节）：pFiles=20, pt=(0,0), fNC=0, fWide=1(Unicode)
+        byte[] pathBytes = Encoding.Unicode.GetBytes(filePath + "\0\0");
+        byte[] buf = new byte[20 + pathBytes.Length];
+        BitConverter.GetBytes(20).CopyTo(buf, 0);   // pFiles
+        BitConverter.GetBytes(1).CopyTo(buf, 16);   // fWide = TRUE
+        Buffer.BlockCopy(pathBytes, 0, buf, 20, pathBytes.Length);
+        return buf;
+    }
+
+    public static bool ForceForegroundWindow(IntPtr targetHwnd)
+    {
+        if (targetHwnd == IntPtr.Zero) return false;
+        IntPtr curFg = GetForegroundWindow();
+        if (curFg == targetHwnd) return true;
+
+        uint curThread = GetCurrentThreadId();
+        uint fgThread = curFg != IntPtr.Zero ? GetWindowThreadProcessId(curFg, out _) : 0;
+        uint targetThread = GetWindowThreadProcessId(targetHwnd, out _);
+
+        bool attachedFg = false;
+        bool attachedTarget = false;
+        try
+        {
+            if (fgThread != 0 && fgThread != curThread)
+                attachedFg = AttachThreadInput(curThread, fgThread, true);
+            if (targetThread != 0 && targetThread != curThread && targetThread != fgThread)
+                attachedTarget = AttachThreadInput(curThread, targetThread, true);
+
+            return SetForegroundWindow(targetHwnd);
+        }
+        finally
+        {
+            if (attachedTarget) AttachThreadInput(curThread, targetThread, false);
+            if (attachedFg) AttachThreadInput(curThread, fgThread, false);
+        }
+    }
+
+    public static async Task SendCtrlVAsync()
+    {
+        ushort scanCtrl = (ushort)MapVirtualKey(VK_CONTROL, 0);
+        ushort scanV = (ushort)MapVirtualKey(VK_V, 0);
+
+        var downInputs = new INPUT[]
+        {
+            new() { type = INPUT_KEYBOARD, u = new INPUTUNION { ki = new KEYBDINPUT { wVk = VK_CONTROL, wScan = scanCtrl, dwFlags = 0 } } },
+            new() { type = INPUT_KEYBOARD, u = new INPUTUNION { ki = new KEYBDINPUT { wVk = VK_V, wScan = scanV, dwFlags = 0 } } }
         };
-        _ = SendInput((uint)inputs.Length, inputs, Marshal.SizeOf<INPUT>());
+        _ = SendInput((uint)downInputs.Length, downInputs, Marshal.SizeOf<INPUT>());
+
+        // 保留 25ms 按下间隙，防止 QQ / 微信 / Electron / 终端丢弃零间隔合成键
+        await Task.Delay(25);
+
+        var upInputs = new INPUT[]
+        {
+            new() { type = INPUT_KEYBOARD, u = new INPUTUNION { ki = new KEYBDINPUT { wVk = VK_V, wScan = scanV, dwFlags = KEYEVENTF_KEYUP } } },
+            new() { type = INPUT_KEYBOARD, u = new INPUTUNION { ki = new KEYBDINPUT { wVk = VK_CONTROL, wScan = scanCtrl, dwFlags = KEYEVENTF_KEYUP } } }
+        };
+        _ = SendInput((uint)upInputs.Length, upInputs, Marshal.SizeOf<INPUT>());
     }
 
     public static void TrimWorkingSet()
